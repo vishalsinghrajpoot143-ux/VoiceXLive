@@ -12,7 +12,15 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: chmod +x gradlew && ./gradlew :app:assembleDebug
+      - run: unzip -o voicex-patch.zip
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.KEYSTORE }}
+        run: |
+          test -n "$KEY" || { echo "KEYSTORE secret missing"; exit 1; }
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/k.p12"
+          printf 'storeFile=%s\nstorePassword=voicex123\nkeyAlias=vx\nkeyPassword=voicex123\n' "$RUNNER_TEMP/k.p12" > "$RUNNER_TEMP/sign.properties"
+      - run: chmod +x gradlew && ./gradlew :app:assembleDebug -PsigningProps="$RUNNER_TEMP/sign.properties"
       - uses: actions/upload-artifact@v4
         with:
           name: VoiceX-Live-APK
