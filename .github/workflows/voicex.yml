@@ -21,6 +21,8 @@ jobs:
           echo "$KEY" | base64 -d > "$RUNNER_TEMP/k.p12"
           printf 'storeFile=%s\nstorePassword=voicex123\nkeyAlias=vx\nkeyPassword=voicex123\n' "$RUNNER_TEMP/k.p12" > "$RUNNER_TEMP/sign.properties"
       - run: chmod +x gradlew && ./gradlew :app:assembleDebug -PsigningProps="$RUNNER_TEMP/sign.properties"
+        env:
+          ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
       - uses: actions/upload-artifact@v4
         with:
           name: VoiceX-Live-APK
